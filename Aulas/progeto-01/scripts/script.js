@@ -35,9 +35,9 @@ console.log(typeof nome); //tipo de dados da variavel nome
 let nomcafe = "capuccino";
 let preco = "1000";
 let quantidade;
-let resposta = prompt("Quantidade de Capuccino que queres:")
+/* let resposta = prompt("Quantidade de Capuccino que queres:")
 quantidade = parseInt(resposta);
-
+*/
 let total = "0";
 
 total = preco*quantidade;
@@ -311,4 +311,38 @@ console.log(alunos);
 //nka sabi pake ki ta sirbi
 for (let i = 0; i < alunos.length; i++){
     console.log(alunos[i]);
+};
+const estado = document.querySelector("#estado");
+const selo = document.querySelector("#selo");
+const hora = new Date().getHours();
+const aberto = hora >= 7 && hora < 20;
+if (aberto){
+    estado.textContent = `Estamos Aberto: sao ${hora} e fechamos as 20h`;
+    estado.classList.add("aberto");
+    selo.src ="./imagens/aberto.svg";
+    selo.alt = "Selo Aberto";
+} else{
+    estado.textContent = `Estamos Fechados: sao ${hora} e abrimos as 7h`;
+    estado.classList.add("Fechados");
+    selo.src ="./imagens/fechado.svg";
+    selo.alt = "Selo Fechado";
 }
+selo.hidden = false;
+const menu = document.querySelector("#lista-menu")
+const itemMenu = document.createElement("li");
+itemMenu.textContent = "Café-Expresso";
+menu.appendChild(itemMenu);
+const itemMenu2 = document.createElement("li");
+itemMenu2.textContent = "Chá";
+menu.appendChild(itemMenu2);
+const itemMenu3 = document.createElement("li");
+itemMenu3.textContent = "Cappucino";
+menu.appendChild(itemMenu3);
+const itemMenu4 = document.createElement("li");
+itemMenu4.textContent = "Suco";
+menu.appendChild(itemMenu4);
+//
+const button = document.querySelector("#abrir-loja");
+button.addEventListener("click", () => {
+    console.log("Loja Aberta!!!");
+})
