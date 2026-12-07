@@ -22,6 +22,7 @@ const campoCriancas = document.querySelector("#criancas");
 const campoEncontro = document.querySelector("#encontro");
 const campoTermos = document.querySelector("#termos");
 const MAXIMO_PESSOAS = 10;
+const elementoTotal = document.querySelector("#total");
 //==================================================================================================
 //==============================Validacao=Do=Nome===================================================
 
@@ -32,6 +33,52 @@ function validarNome (nome) {
     return "";
 }
 //===================================================================================================
+
+
+
+// Array para guardar todas as inscrições feitas
+const listaInscricoesArray = [];
+const ulInscricoes = document.querySelector("#lista-inscricoes");
+const paragrafoSemInscricoes = document.querySelector("#sem-inscricoes");
+const divMensagem = document.querySelector("#mensagem");
+
+// Função que desenha a lista de inscrições no ecrã
+function renderizarInscricoes() {
+    ulInscricoes.innerHTML = ""; // Limpa a lista visual atual
+
+    // 4. Se a lista estiver vazia, mostra o aviso "Ainda não há inscrições."
+    if (listaInscricoesArray.length === 0) {
+        paragrafoSemInscricoes.style.display = "block";
+        return;
+    }
+
+    // Se houver inscrições, esconde o aviso
+    paragrafoSemInscricoes.style.display = "none";
+
+    // Cria um <li> para cada inscrição guardada no array
+    listaInscricoesArray.forEach((inscricao, index) => {
+        const li = document.createElement("li");
+
+        // Usamos textContent por segurança (evita ataques XSS)
+        li.textContent = `${inscricao.nome} | ${inscricao.totalPessoas} pessoas | ${inscricao.data} | Ponto: ${inscricao.encontro} | Total: ${inscricao.total}$00`;
+
+        // Botão Remover (Passo 3)
+        const btnRemover = document.createElement("button");
+        btnRemover.textContent = "Remover";
+        btnRemover.addEventListener("click", () => {
+            // Tira a inscrição do array usando o seu índice
+            listaInscricoesArray.splice(index, 1);
+            // Atualiza a lista visualmente
+            renderizarInscricoes();
+        });
+
+        li.appendChild(btnRemover);
+        ulInscricoes.appendChild(li);
+    });
+}
+
+
+
 //==============================Validacao=Do=Email===================================================
 
 
@@ -181,12 +228,14 @@ const camposValidados = [
 Por exemplo si nu poi um email invalido, nu ka mesti ki bai clica na
 inscrever pa parsi kel mensagem de erro na campo de Email==*/
 camposValidados.forEach((campo) => {
-    // 1. Quando sai do campo (blur), valida e mostra o erro se existir
+    //(blur) ta sirbi pa analiza si kel campo ki bu sta na skrevi teni erro, logo ki bu sai di kel campo
     campo.addEventListener("blur", () => {
         validarCampo(campo);
     });
 
     // 2. Enquanto escreve/muda (input), se já tiver erro, revalida para o limpar assim que corrigir
+    //(input) oras ki nu sta na skrive, si teni erro, djuntu ku kel if kin npoi la, js ta fika ta analiza
+    //  cada entrada di infromacons ki nu poi ti ki erro sai 
     campo.addEventListener("input", () => {
         const paragrafoErro = document.querySelector(`#erro-${campo.id}`);
         // Se já tiver texto de erro, validamos novamente para ver se já corrigiu
@@ -214,7 +263,45 @@ camposValidados.forEach((campo) => {
         return true;
     }
 
-    //=========================================================================================================
+//=========================================================================================================
+//=========================================================================================================
+function atualizarPreco() {
+    const adultoss = Number(campoAdultos.value);
+    const criancass = Number(campoCriancas.value);
+    
+    // Se estiver vazio, não for número, ou ultrapassar 10 pessoas, mostra "-"
+    if (campoCriancas.value === "" || campoAdultos.value === "" || isNaN(adultoss) || isNaN(criancass) || !Number.isInteger(adultoss) || !Number.isInteger(criancass) || (criancass + adultoss > 10) || adultoss < 1 || criancass < 0) {
+        elementoTotal.textContent = "—";
+        return;
+    }
+    
+    // Cálculo base: Adultos a 2500$00 e Crianças a 1500$00
+    let total = (adultoss * 2500) + (criancass * 1500);
+    const totalPessoas = criancass + adultoss;
+
+    // Se o total de pessoas for 5 ou mais, aplica 10% de desconto (multiplica por 0.9)
+    if (totalPessoas >= 5) {
+        total = total * 0.9;
+    }
+    
+    elementoTotal.textContent = Math.round(total);
+}
+
+// Ligamos a função aos inputs para atualizar sempre que mudarem os números (FICA FORA DA FUNÇÃO!)
+campoAdultos.addEventListener("input", atualizarPreco);
+campoCriancas.addEventListener("input", atualizarPreco);
+//=========================================================================================================
+//=================Kel parti li ta sirbi pa conta caracters ki sta na comentario!!!========================
+const campoComentarios = document.querySelector("#comentarios");
+const paragrafoContador = document.querySelector("#contador");
+
+campoComentarios.addEventListener("input", () => {
+    const tamanhoAtual = campoComentarios.value.length;
+    paragrafoContador.textContent = `${tamanhoAtual}/200 caracteres`;
+});
+//=========================================================================================================
+//=========================================================================================================
+
 
 /*=====Kel parti li ta sirbi pa oras ki bu ta manda formulario, js por traz de pagina ta Se a tua função de
 validação detetar algum erro (ou seja, retornar false), o código para logo ali e o formulário não é enviado.
@@ -223,7 +310,7 @@ Se estiver tudo certo, ele segue e mostra a mensagem de sucesso na consola
 
 
 
-formulario.addEventListener("submit", (evento) => {
+/*formulario.addEventListener("submit", (evento) => {
     evento.preventDefault();
 
     if (!validarFormulario()) {
@@ -231,5 +318,50 @@ formulario.addEventListener("submit", (evento) => {
     }
 
     console.log("Formulario enviado com Sucesso!!!");
-});
+});*/
+formulario.addEventListener("submit", (evento) => {
+    evento.preventDefault();
 
+    if (!validarFormulario()) {
+        return;
+    }
+
+    // Calcula o total final para guardar no objeto
+    const adultos = Number(campoAdultos.value);
+    const criancas = Number(campoCriancas.value);
+    let totalCalculado = (adultos * 2500) + (criancas * 1500);
+    if ((adultos + criancas) >= 5) {
+        totalCalculado = totalCalculado * 0.9;
+    }
+    totalCalculado = Math.round(totalCalculado);
+
+    // 1. Cria o objeto com os dados da inscrição
+    const novaInscricao = {
+        nome: campoNome.value,
+        email: campoEmail.value,
+        telefone: campoTelefone.value,
+        data: campoData.value,
+        adultos: adultos,
+        criancas: criancas,
+        totalPessoas: adultos + criancas,
+        encontro: campoEncontro.value,
+        comentarios: campoComentarios.value,
+        total: totalCalculado
+    };
+
+    // Acrescenta ao array de inscrições
+    listaInscricoesArray.push(novaInscricao);
+
+    // 2. Mostra a lista atualizada
+    renderizarInscricoes();
+
+    // 5. Mostra a mensagem de sucesso
+    divMensagem.textContent = `Obrigado, ${campoNome.value}! A inscrição foi registada.`;
+
+    // 6. Limpa o formulário e põe o preço e o contador de volta ao estado inicial
+    formulario.reset();
+    elementoTotal.textContent = "—";
+    paragrafoContador.textContent = "0/200 caracteres";
+
+    console.log("Formulario enviado com Sucesso!!!");
+});
