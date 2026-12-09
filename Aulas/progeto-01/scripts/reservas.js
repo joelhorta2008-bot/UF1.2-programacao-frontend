@@ -248,9 +248,42 @@ function guardarReservas(){
     }
 
     reservas.push(reserva);
+    desenharReservas();
     limparFormulario();
 }
 
     function limparFormulario(){
+      formulario.reset();
+      atualizarSinal();
+}
 
+function formatarData(data){
+  return `${data.slice(8, 10)}/${data.slice(5, 7)}/${data.slice(0, 4)}`;
+}
+  console.log(formatarData("2026-12-09"));
+
+function criarItemReserva(reserva){
+  const item = document.createElement("li");
+  const palavraPessoa = reserva.numPessoas === 1 ? "pessoa" : "pessoas";
+  const texto = document.createElement("span");
+  texto.className = "reserva-texto";
+  texto.textContent = `${formatarData(reserva.data)} - ${reserva.data} : ${reserva.nome} (${reserva.numPessoas} ${palavraPessoa})`;
+
+  if (reserva.observacoes !== ""){
+    const notas = document.createElement("small");
+    notas.textContent = reserva.observacoes;
+    item.appendChild(notas);
+}
+item.append(texto);
+return item;
+}
+
+function desenharReservas(){
+  listaReservas.innerHTML = "";
+
+  for (const reserva of reservas){
+    listaReservas.append(criarItemReserva(reserva));
+  }
+
+  semReservas.hidden = reservas.length > 0;
 }
