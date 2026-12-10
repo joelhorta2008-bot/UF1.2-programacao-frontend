@@ -40,7 +40,7 @@ if (nomeDestino !== "") {
   let bagagemInput = prompt("Leva bagagem grande? (s/n)");
   let bagagem = bagagemInput ? bagagemInput.trim().toLowerCase() : "n";
 
-  // 3. Validação da idade e da hora
+  // 3. Validação da idade e hora
   const idadeInvalida = isNaN(idade) || idade < 0 || idade > 120;
   const horaInvalida = isNaN(hora) || hora < 0 || hora > 23;
 

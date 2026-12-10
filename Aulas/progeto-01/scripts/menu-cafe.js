@@ -8,13 +8,23 @@ const menu = [
   { codigo: 1, nome: "Café Expresso", preco: 50, disponivel: true },
   { codigo: 2, nome: "Chá", preco: 80, disponivel: true },
   { codigo: 3, nome: "Capuccino", preco: 120, disponivel: true },
-  { codigo: 4, nome: "Latte", preco: 150, disponivel: true },
+  { codigo: 4, nome: "Latte", preco: 150, disponivel: false },
   { codigo: 5, nome: "Café com Leite", preco: 90, disponivel: true },
   { codigo: 6, nome: "Café Americano", preco: 90, disponivel: true },
   { codigo: 7, nome: "Meia de Leite", preco: 100, disponivel: true },
   { codigo: 8, nome: "Chocolate Quente", preco: 140, disponivel: true },
   { codigo: 9, nome: "Sumo de Manga Natural", preco: 200, disponivel: true }
 ];
+
+const dados = fetch("../dados/menu.json").then(
+  (resposta) => {
+    if(resposta.ok){
+      return resposta.json()
+    }
+  }
+);
+
+console.log(`${dados}`);
 
 function procurarProduto(menu, codigo) {
   return menu.find((item) => item.codigo === Number(codigo));
